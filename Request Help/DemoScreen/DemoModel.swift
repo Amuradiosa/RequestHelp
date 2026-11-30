@@ -9,7 +9,6 @@ final class DemoModel {
     let store: ConfigStore
     var selected: DemoConfig?
     var appliedVersion: Int?
-    var log: [String] = []
 
     init() {
         service = MockConfigService(responses: [MockResponse(configData: BundledConfig.data ?? Data())])
@@ -46,11 +45,10 @@ final class DemoModel {
     func refresh() async {
         let outcome = await store.refresh()
         appliedVersion = await store.current?.version
-        let time = Date.now.formatted(date: .omitted, time: .shortened)
         switch outcome {
-        case .applied(let version): log.append("\(time) v\(version) applied")
-        case .ignoredAsOlder(let version): log.append("\(time) v\(version) ignored, older")
-        case .rejected: log.append("\(time) refresh rejected, invalid")
+        case .applied(let version): EventLog.shared.add(.refreshApplied(version: version))
+        case .ignoredAsOlder(let version): EventLog.shared.add(.refreshIgnoredAsOlder(version: version))
+        case .rejected: EventLog.shared.add(.refreshRejected)
         case nil: break
         }
     }

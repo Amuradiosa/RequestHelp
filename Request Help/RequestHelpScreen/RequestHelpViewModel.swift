@@ -9,14 +9,17 @@ final class RequestHelpViewModel {
     let state: HelpScreenState
     let strings: StringResolver
     private let opener: URLOpening
+    private let eventLog: EventLog
 
     var isShowingInstallSheet = false
     var isShowingHelpPage = false
 
-    init(config: HelpConfig, preferredLanguages: [String] = Locale.preferredLanguages, opener: URLOpening = SystemURLOpener()) {
+    init(config: HelpConfig, preferredLanguages: [String] = Locale.preferredLanguages,
+         opener: URLOpening = SystemURLOpener(), eventLog: EventLog = .shared) {
         state = HelpActionSelector.select(config)
         strings = StringResolver(config: config, preferredLanguages: preferredLanguages)
         self.opener = opener
+        self.eventLog = eventLog
     }
 
     var isUnavailable: Bool {
@@ -49,7 +52,7 @@ final class RequestHelpViewModel {
         guard case .available(let action) = state else { return }
         // Repeated-tap guard: tapping several times quickly opens the app, page or sheet once.
         guard !isOpening, !isShowingInstallSheet, !isShowingHelpPage else {
-            print("Tap ignored")
+            eventLog.add(.tapIgnored)
             return
         }
         isOpening = true

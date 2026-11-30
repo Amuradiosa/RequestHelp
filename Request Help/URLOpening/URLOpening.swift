@@ -15,7 +15,7 @@ struct SystemURLOpener: URLOpening {
 
     /// The App Store isn't available on the simulator, so this step is faked and logged.
     func openAppStorePage(appStoreId: String) async -> Bool {
-        print("Faked: in-app App Store page shown")
+        EventLog.shared.add(.appStorePageFaked)
         return true
     }
 }

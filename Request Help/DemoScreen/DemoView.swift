@@ -24,8 +24,8 @@ struct DemoView: View {
                     }
                 }
                 Section("Log") {
-                    ForEach(model.log.indices, id: \.self) { index in
-                        Text(model.log[index])
+                    ForEach(EventLog.shared.entries.indices, id: \.self) { index in
+                        Text(EventLog.shared.entries[index])
                     }
                 }
                 Section {
