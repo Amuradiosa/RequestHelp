@@ -21,9 +21,9 @@ public struct HelpConfig: Decodable {
 
         public init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
-            bundleId = try container.decodeIfPresent(String.self, forKey: .bundleId)
-            urlScheme = try container.decodeIfPresent(String.self, forKey: .urlScheme)
-            appStoreId = try container.decodeIfPresent(String.self, forKey: .appStoreId)
+            bundleId = try container.decodeIfPresent(String.self, forKey: .bundleId).flatMap(missingIfBlankOrNull)
+            urlScheme = try container.decodeIfPresent(String.self, forKey: .urlScheme).flatMap(missingIfBlankOrNull)
+            appStoreId = try container.decodeIfPresent(String.self, forKey: .appStoreId).flatMap(missingIfBlankOrNull)
             isHelpApp = try container.decodeIfPresent(Bool.self, forKey: .isHelpApp) ?? false
         }
     }
@@ -52,11 +52,18 @@ public struct HelpConfig: Decodable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 0
-        defaultLanguage = try container.decodeIfPresent(String.self, forKey: .defaultLanguage)
-        helpUrl = try container.decodeIfPresent(String.self, forKey: .helpUrl)
-        supportPhone = try container.decodeIfPresent(String.self, forKey: .supportPhone)
+        defaultLanguage = try container.decodeIfPresent(String.self, forKey: .defaultLanguage).flatMap(missingIfBlankOrNull)
+        helpUrl = try container.decodeIfPresent(String.self, forKey: .helpUrl).flatMap(missingIfBlankOrNull)
+        supportPhone = try container.decodeIfPresent(String.self, forKey: .supportPhone).flatMap(missingIfBlankOrNull)
         apps = try container.decodeIfPresent([PartnerApp].self, forKey: .apps) ?? []
-        strings = try container.decodeIfPresent([String: [String: String]].self, forKey: .strings) ?? [:]
+        strings = (try container.decodeIfPresent([String: [String: String]].self, forKey: .strings) ?? [:])
+            .mapValues { $0.compactMapValues(missingIfBlankOrNull) }
         features = try container.decodeIfPresent(Features.self, forKey: .features) ?? Features(requestHelp: true)
     }
+}
+
+/// Blank values and the string "null" count as missing.
+func missingIfBlankOrNull(_ value: String) -> String? {
+    let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+    return trimmed.isEmpty || trimmed == "null" ? nil : value
 }
