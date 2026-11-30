@@ -55,4 +55,23 @@ final class RequestHelpViewModel {
             break
         }
     }
+
+    // MARK: Install sheet
+
+    var installTitle: String? { strings.string("installTitle") }
+    var installMessage: String? { strings.string("installMessage") }
+    var installButton: String? { strings.string("installButton") }
+
+    /// Opens the app's App Store page when appStoreId is valid, otherwise the App Store home.
+    /// If the in-app App Store page fails to load, the App Store app opens instead.
+    func installTapped() async {
+        guard case .available(.openPartnerApp(let app)) = state else { return }
+        guard let appStoreId = app.validAppStoreId else {
+            _ = await opener.open(URL(string: "itms-apps://apps.apple.com")!)
+            return
+        }
+        if await opener.openAppStorePage(appStoreId: appStoreId) { return }
+        let digits = appStoreId.hasPrefix("id") ? String(appStoreId.dropFirst(2)) : appStoreId
+        _ = await opener.open(URL(string: "itms-apps://apps.apple.com/app/id\(digits)")!)
+    }
 }

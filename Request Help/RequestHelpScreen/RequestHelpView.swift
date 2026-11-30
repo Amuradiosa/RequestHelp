@@ -2,7 +2,7 @@ import SwiftUI
 
 /// One layout for every state; only the button changes.
 struct RequestHelpView: View {
-    let viewModel: RequestHelpViewModel
+    @Bindable var viewModel: RequestHelpViewModel
 
     var body: some View {
         VStack(spacing: 16) {
@@ -19,11 +19,14 @@ struct RequestHelpView: View {
                 Button(buttonTitle) {
                     Task { await viewModel.buttonTapped() }
                 }
-                    .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminent)
             }
         }
         .multilineTextAlignment(.center)
         .padding()
+        .sheet(isPresented: $viewModel.isShowingInstallSheet) {
+            InstallSheetView(viewModel: viewModel)
+        }
     }
 }
 
