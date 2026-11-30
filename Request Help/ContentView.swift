@@ -11,6 +11,7 @@ import SwiftData
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var items: [Item]
+    let store: ConfigStore
 
     var body: some View {
         NavigationSplitView {
@@ -24,6 +25,8 @@ struct ContentView: View {
                 }
                 .onDelete(perform: deleteItems)
             }
+            // Pull to refresh.
+            .refreshable { _ = await store.refresh() }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     EditButton()
@@ -56,6 +59,6 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    ContentView(store: ConfigStore(service: MockConfigService(responses: [])))
         .modelContainer(for: Item.self, inMemory: true)
 }
