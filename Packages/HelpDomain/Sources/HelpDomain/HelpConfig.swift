@@ -26,6 +26,13 @@ public struct HelpConfig: Decodable {
             appStoreId = try container.decodeIfPresent(String.self, forKey: .appStoreId).flatMap(missingIfBlankOrNull)
             isHelpApp = try container.decodeIfPresent(Bool.self, forKey: .isHelpApp) ?? false
         }
+
+        /// appStoreId is digits, with an optional "id" prefix.
+        public var validAppStoreId: String? {
+            guard let appStoreId else { return nil }
+            let digits = appStoreId.hasPrefix("id") ? appStoreId.dropFirst(2) : Substring(appStoreId)
+            return !digits.isEmpty && digits.allSatisfy({ $0.isASCII && $0.isNumber }) ? appStoreId : nil
+        }
     }
 
     public struct Features: Decodable {
@@ -59,6 +66,12 @@ public struct HelpConfig: Decodable {
         strings = (try container.decodeIfPresent([String: [String: String]].self, forKey: .strings) ?? [:])
             .mapValues { $0.compactMapValues(missingIfBlankOrNull) }
         features = try container.decodeIfPresent(Features.self, forKey: .features) ?? Features(requestHelp: true)
+    }
+
+    /// Any URL that isn't https is rejected.
+    public var validHelpUrl: URL? {
+        guard let helpUrl, let url = URL(string: helpUrl), url.scheme == "https" else { return nil }
+        return url
     }
 }
 
