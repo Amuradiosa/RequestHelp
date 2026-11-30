@@ -1,15 +1,21 @@
 import Foundation
 import HelpDomain
+import Observation
 
 /// Built from the config taken when the screen opens. It never watches the store,
 /// so a new config only shows the next time the screen opens.
+@Observable
 final class RequestHelpViewModel {
     let state: HelpScreenState
     let strings: StringResolver
+    private let opener: URLOpening
 
-    init(config: HelpConfig, preferredLanguages: [String] = Locale.preferredLanguages) {
+    var isShowingInstallSheet = false
+
+    init(config: HelpConfig, preferredLanguages: [String] = Locale.preferredLanguages, opener: URLOpening = SystemURLOpener()) {
         state = HelpActionSelector.select(config)
         strings = StringResolver(config: config, preferredLanguages: preferredLanguages)
+        self.opener = opener
     }
 
     var isUnavailable: Bool {
@@ -32,6 +38,21 @@ final class RequestHelpViewModel {
         case .openHelpPage: return strings.string("openPage")
         case .callSupport: return strings.string("callSupport")
         case .none: return nil
+        }
+    }
+
+    func buttonTapped() async {
+        guard case .available(let action) = state else { return }
+        switch action {
+        case .openPartnerApp(let app):
+            // If the partner app is installed, it opens; if it can't be opened, show the install sheet.
+            // Nothing else (help page, call support) is ever opened instead.
+            guard let urlScheme = app.urlScheme, let url = URL(string: urlScheme), await opener.open(url) else {
+                isShowingInstallSheet = true
+                return
+            }
+        case .openHelpPage, .callSupport, .none:
+            break
         }
     }
 }

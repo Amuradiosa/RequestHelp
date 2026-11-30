@@ -16,7 +16,9 @@ struct RequestHelpView: View {
                 Text(message)
             }
             if let buttonTitle = viewModel.buttonTitle {
-                Button(buttonTitle) {}
+                Button(buttonTitle) {
+                    Task { await viewModel.buttonTapped() }
+                }
                     .buttonStyle(.borderedProminent)
             }
         }
