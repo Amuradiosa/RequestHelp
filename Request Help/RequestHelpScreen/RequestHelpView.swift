@@ -27,6 +27,12 @@ struct RequestHelpView: View {
         .sheet(isPresented: $viewModel.isShowingInstallSheet) {
             InstallSheetView(viewModel: viewModel)
         }
+        .fullScreenCover(isPresented: $viewModel.isShowingHelpPage) {
+            if let url = viewModel.helpPageURL {
+                HelpPageView(url: url) { viewModel.isShowingHelpPage = false }
+                    .ignoresSafeArea()
+            }
+        }
     }
 }
 

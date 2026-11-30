@@ -11,6 +11,7 @@ final class RequestHelpViewModel {
     private let opener: URLOpening
 
     var isShowingInstallSheet = false
+    var isShowingHelpPage = false
 
     init(config: HelpConfig, preferredLanguages: [String] = Locale.preferredLanguages, opener: URLOpening = SystemURLOpener()) {
         state = HelpActionSelector.select(config)
@@ -51,9 +52,15 @@ final class RequestHelpViewModel {
                 isShowingInstallSheet = true
                 return
             }
-        case .openHelpPage, .callSupport, .none:
+        case .openHelpPage:
+            isShowingHelpPage = true
+        case .callSupport, .none:
             break
         }
+    }
+
+    var helpPageURL: URL? {
+        if case .available(.openHelpPage(let url)) = state { url } else { nil }
     }
 
     // MARK: Install sheet
