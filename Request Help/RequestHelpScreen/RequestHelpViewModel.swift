@@ -42,8 +42,18 @@ final class RequestHelpViewModel {
         }
     }
 
+    /// True while an action is opening, or while its sheet or page is showing.
+    private var isOpening = false
+
     func buttonTapped() async {
         guard case .available(let action) = state else { return }
+        // Repeated-tap guard: tapping several times quickly opens the app, page or sheet once.
+        guard !isOpening, !isShowingInstallSheet, !isShowingHelpPage else {
+            print("Tap ignored")
+            return
+        }
+        isOpening = true
+        defer { isOpening = false }
         switch action {
         case .openPartnerApp(let app):
             // If the partner app is installed, it opens; if it can't be opened, show the install sheet.
