@@ -19,7 +19,28 @@ final class DemoModel {
     /// Picking a config delivers it through the mock service, so it goes through the same refresh rules.
     func select(_ config: DemoConfig) {
         selected = config
+        isOlderRefreshFinishesLastSelected = false
         service.responses = [MockResponse(configData: config.data)]
+    }
+
+    var isOlderRefreshFinishesLastSelected = false
+
+    /// "Older refresh finishes last": the mock returns v8 after 1 s, then v6 after 3 s.
+    /// Pull to refresh twice quickly: v6 finishes last and is ignored as older.
+    func selectOlderRefreshFinishesLast() {
+        selected = nil
+        isOlderRefreshFinishesLastSelected = true
+        service.responses = [
+            MockResponse(configData: bundleData("Version8"), delay: .seconds(1)),
+            MockResponse(configData: bundleData("Version6"), delay: .seconds(3)),
+        ]
+    }
+
+    private func bundleData(_ name: String) -> Data {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "json"),
+              let data = try? Data(contentsOf: url)
+        else { return Data() }
+        return data
     }
 
     func refresh() async {

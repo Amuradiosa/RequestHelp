@@ -16,6 +16,12 @@ struct DemoView: View {
                             Label(config.title, systemImage: model.selected == config ? "largecircle.fill.circle" : "circle")
                         }
                     }
+                    Button {
+                        model.selectOlderRefreshFinishesLast()
+                    } label: {
+                        Label("Older refresh finishes last (v8 after 1 s, v6 after 3 s)",
+                              systemImage: model.isOlderRefreshFinishesLastSelected ? "largecircle.fill.circle" : "circle")
+                    }
                 }
                 Section("Log") {
                     ForEach(model.log.indices, id: \.self) { index in
@@ -32,7 +38,8 @@ struct DemoView: View {
                     }
                 }
             }
-            .refreshable { await model.refresh() }
+            // Starts the refresh without waiting for it, so pulling twice quickly gives two overlapping refreshes.
+            .refreshable { Task { await model.refresh() } }
             .navigationTitle("Help Demo")
             .toolbar {
                 if let version = model.appliedVersion {
