@@ -38,7 +38,6 @@ struct RequestHelpView: View {
         .fullScreenCover(isPresented: $viewModel.isShowingHelpPage) {
             if let url = viewModel.helpPageURL {
                 HelpPageView(url: url) { viewModel.isShowingHelpPage = false }
-                    .ignoresSafeArea()
             }
         }
     }
