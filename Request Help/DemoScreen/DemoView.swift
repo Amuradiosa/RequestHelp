@@ -28,15 +28,22 @@ struct DemoView: View {
                         Text(EventLog.shared.entries[index])
                     }
                 }
-                Section {
-                    Button("Open Request help") {
-                        Task {
-                            if let config = await model.currentConfig() {
-                                requestHelp = RequestHelpViewModel(config: config)
-                            }
+            }
+            // Stays at the bottom of the screen while the list scrolls.
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    Task {
+                        if let config = await model.currentConfig() {
+                            requestHelp = RequestHelpViewModel(config: config)
                         }
                     }
+                } label: {
+                    Text("Open Request help")
+                        .frame(maxWidth: .infinity)
                 }
+                .buttonStyle(.borderedProminent)
+                .padding()
+                .background(.bar)
             }
             // Starts the refresh without waiting for it, so pulling twice quickly gives two overlapping refreshes.
             .refreshable { Task { await model.refresh() } }
