@@ -54,7 +54,11 @@ final class RequestHelpViewModel {
             }
         case .openHelpPage:
             isShowingHelpPage = true
-        case .callSupport, .none:
+        case .callSupport(let supportPhone):
+            // Opens the dialer.
+            guard let url = URL(string: "tel:\(supportPhone)") else { return }
+            _ = await opener.open(url)
+        case .none:
             break
         }
     }
