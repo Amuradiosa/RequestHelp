@@ -2,7 +2,7 @@ import Foundation
 import HelpDomain
 
 /// Saves the last good config to a file and loads it on launch.
-struct SavedConfig {
+nonisolated struct SavedConfig {
     var fileURL = URL.applicationSupportDirectory.appending(path: "SavedConfig.json")
 
     func save(_ data: Data) throws {
