@@ -1,6 +1,6 @@
 import Foundation
 
-public struct HelpConfig: Decodable {
+public struct HelpConfig: Decodable, Sendable {
     public let version: Int
     public let defaultLanguage: String?
     public let helpUrl: String?
@@ -9,7 +9,7 @@ public struct HelpConfig: Decodable {
     public let strings: [String: [String: String]]
     public let features: Features
 
-    public struct PartnerApp: Decodable {
+    public struct PartnerApp: Decodable, Sendable {
         public let bundleId: String?
         public let urlScheme: String?
         public let appStoreId: String?
@@ -35,7 +35,7 @@ public struct HelpConfig: Decodable {
         }
     }
 
-    public struct Features: Decodable {
+    public struct Features: Decodable, Sendable {
         public let requestHelp: Bool
 
         enum CodingKeys: String, CodingKey {
