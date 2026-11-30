@@ -3,10 +3,13 @@ import HelpDomain
 
 /// The config that ships inside the app bundle.
 nonisolated enum BundledConfig {
+    static var data: Data? {
+        guard let url = Bundle.main.url(forResource: "BundledConfig", withExtension: "json") else { return nil }
+        return try? Data(contentsOf: url)
+    }
+
     static func load() -> HelpConfig? {
-        guard let url = Bundle.main.url(forResource: "BundledConfig", withExtension: "json"),
-              let data = try? Data(contentsOf: url)
-        else { return nil }
+        guard let data else { return nil }
         return ConfigValidator.validate(data)
     }
 }
